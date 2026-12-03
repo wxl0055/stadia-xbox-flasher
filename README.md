@@ -16,7 +16,7 @@ Stadia Xbox 手柄的 Windows GUI 刷机工具（宿主端）。
 
 ## 下载
 
-Windows x64：[Releases](https://github.com/wxl0055/stadia-xbox-flasher/releases) 页面下载 `StadiaXboxFlasher.zip`，解压后运行 `StadiaXboxFlasher.exe`。
+Windows x64：[下载 StadiaXboxFlasher.zip](https://github.com/wxl0055/stadia-xbox-flasher/releases/download/v0.1.0/StadiaXboxFlasher.zip)，解压后运行 `StadiaXboxFlasher.exe`。
 
 `StadiaXboxFlasher.exe` 必须和同目录的 `manifest`、`assets`、DLL 依赖放在一起，不能只拷 exe。
 
