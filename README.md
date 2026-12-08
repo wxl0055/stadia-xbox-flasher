@@ -1,88 +1,78 @@
-# Stadia Xbox Flasher
+# Stadia v2.3 刷机工具 / Stadia v2.3 Flasher
 
-Stadia Xbox 手柄的 Windows GUI 刷机工具（宿主端）。
+Windows 便携版 GUI 刷机工具，用于把已熔断的 Google Stadia 手柄刷入 **v2.3-final**。
 
-> **重要：这是 UI/原型版本。**
-> 真实 USB/SDP 后端尚未接入：设备检测、刷入、熔断目前都不会操作硬件。
-> 工具**不附带任何固件**，只带签名清单和校验逻辑。
-
-## 功能
-
-- 设备状态面板：连接、熔断状态、内部固件类型、版本（后端接入前为占位）
-- 浏览 `.bin`，按签名清单校验大小和 SHA-256
-- 固件匹配且设备已连接时，「刷入固件」才可用
-- 熔断按钮按设备熔断状态和风险确认门禁
-- 不包含固件；`manifest/` 只有允许版本的元数据和签名
+- 不需要安装 Python
+- 不包含任何固件
+- 不执行熔断；只刷应用
+- 只接受 `v2.3-final.bin`，校验 SHA-256
 
 ## 下载
 
-Windows x64：[下载 StadiaXboxFlasher.zip](https://github.com/wxl0055/stadia-xbox-flasher/releases/download/v0.1.0/StadiaXboxFlasher.zip)，解压后运行 `StadiaXboxFlasher.exe`。
+[Releases](https://github.com/wxl0055/stadia-xbox-flasher/releases) 页面下载 `StadiaFlashTool.zip`，解压后运行 `StadiaFlashTool.exe`。
 
-`StadiaXboxFlasher.exe` 必须和同目录的 `manifest`、`assets`、DLL 依赖放在一起，不能只拷 exe。
+**必须保留整个文件夹**，不能只拷 exe；`_internal` 里有 USB 和 flashloader 依赖。
 
-## 从源码运行
+## 首次使用：装一次 USB 驱动
 
-```powershell
-python -m pip install -r requirements.txt
-python app.py
+工具通过 libusb 直接访问 NXP SDP/flashloader，Windows 默认驱动不一定允许。目标电脑第一次使用需要装一次 WinUSB 驱动：
+
+1. 下载 [Zadig](https://zadig.akeo.ie/)。
+2. 手柄进入 SDP，设备管理器出现 `1FC9:0135` 后，在 Zadig 里选它，安装 **WinUSB**。
+3. 进入 flashloader（`15A2:0073`）后，同样给它安装一次 **WinUSB**。
+4. 之后正常双击 `StadiaFlashTool.exe` 即可。
+
+没有驱动时，工具会找不到 SDP；这是驱动问题，不是固件问题。
+
+## 使用
+
+1. 解压整个 `StadiaFlashTool.zip`。
+2. 运行 `StadiaFlashTool.exe`。
+3. 选择 `v2.3-final.bin`（固件不随工具提供）。
+4. 确认手柄已经熔断：SDP 产品名必须是 `FR Blank RT Family`。
+5. 按界面提示进入 SDP，点“开始刷入”。
+6. 刷完后设备应枚举为：
+
+```text
+USB\VID_045E&PID_02B2
 ```
 
-测试：
+一次只接一台手柄，不要三台同时插。
 
-```powershell
-python -m unittest discover -s tests -v
-```
+## 功能与限制
 
-## 进入刷机模式
-
-1. 拔掉 USB，按住 **Stadia 键**（手柄正下方、带 Wi-Fi 标志的圆键）10 秒，直到灯全灭。
-2. 松手，等 5 秒。
-3. 按住 **菜单键「···」**（十字键右上方，椭圆三点键，不是右侧「≡」）不放，插上 USB。
-4. 松开菜单键，**同时按住** 菜单键「···」+ **助理键**（菜单键下方、圆形四色点）+ **A** + **Y**。
-5. 设备管理器出现 `1FC9:0135`（SP Blank RT Family）。
-6. 回到工具点「刷新设备状态」。
-
-当前版本还没有实现 `1FC9:0135` 探测，所以第 6 步仍会显示未连接。
+- 校验 v2.3-final 的 SHA-256：`50f9bbc3decbc805a8912b709b20ef839e2ec90b769bdc4c2ec40b1aa01e421e`
+- `SP Blank RT Family`（未熔断）会被拒绝
+- 自动加载 flashloader、刷入、等待 `045E:02B2`
+- 不包含 `.bin` 固件，不写 eFuse，不执行熔断
+- 只支持 Windows 10/11 x64
 
 ## 固件
 
-- v1：<https://github.com/wxl0055/stadia-xbox-controller-firmware>
-- v2.0 / v2.3 不由本仓库分发；请使用你自己持有的固件。
-- 工具只接受签名清单内、大小和 SHA-256 匹配的固件；其他文件直接拒绝。
-- 本仓库不包含任何 `.bin` 固件或固件加密包。
+v2.3-final 与 v1 在固件仓库提供：
 
-## 构建 EXE
+<https://github.com/wxl0055/stadia-xbox-controller-firmware>
 
-需要 Python 3.10+、Nuitka 和 MinGW：
-
-```powershell
-python -m pip install -r requirements.txt nuitka
-python -m nuitka --standalone --enable-plugin=tk-inter --windows-console-mode=disable `
-  --windows-icon-from-ico=assets/app.ico `
-  --include-data-dir=manifest=manifest --include-data-dir=assets=assets `
-  --output-filename=StadiaXboxFlasher.exe app.py
-```
+v2.3 固件仅限个人研究学习，严禁商用、转售或用于商业改装。
 
 ## 免责声明
 
 本工具仅供**个人研究学习**使用，**严禁商用、转售或用于商业改装**。
 
-刷机、熔断均有风险：可能导致设备无法启动、功能异常或永久损坏；熔断不可逆。使用本工具即表示你自行承担全部后果，作者不提供任何明示或暗示的担保，也不承担任何直接或间接损失。
+刷机有风险：可能导致设备无法启动、功能异常或永久损坏。使用本工具即表示你自行承担全部后果；作者不提供任何明示或暗示的担保，也不承担任何直接或间接损失。
 
-本项目与 Google、Microsoft、Xbox 及其关联公司无隶属或授权关系；相关商标归各自所有者。仓库不包含原厂固件或任何受版权保护的固件二进制。
+本项目与 Google、Microsoft、Xbox 及其关联公司无隶属或授权关系；相关商标归各自所有者。仓库不包含原厂固件或任何固件二进制。
+
+## English
+
+Portable Windows GUI flasher for the Stadia controller **v2.3-final**. No Python installation required. It bundles **no firmware** and does **not** burn fuses.
+
+**Requirements:** Windows 10/11 x64; one-time WinUSB/libusb driver installation for `1FC9:0135` and `15A2:0073` (Zadig); controller already fused to `FR Blank RT Family`.
+
+**Usage:** download `StadiaFlashTool.zip` from Releases, extract the whole folder, run `StadiaFlashTool.exe`, select `v2.3-final.bin`, enter SDP, click Start.
+
+**Disclaimer:** For personal, non-commercial research and study only. Commercial use, resale or commercial modification is prohibited. Flashing is at your own risk. No warranty. Not affiliated with Google, Microsoft or Xbox. No firmware binaries are bundled.
 
 ## License
 
 个人、非商业研究使用；禁止商业用途。详见 [LICENSE](LICENSE)。
-
----
-
-## English summary
-
-A Windows GUI host tool for the Stadia Xbox controller firmware project. It bundles **no firmware** and only verifies user-selected `.bin` files against a signed manifest.
-
-**Status:** UI prototype. The real USB/SDP backend is not implemented; device detection, flashing and fuse burning are non-functional placeholders.
-
-**Disclaimer:** For personal, non-commercial research and study only. Commercial use, resale or commercial modification is prohibited. Flashing and fuse operations are at your own risk and may damage the device; fuse burning is irreversible. No warranty. Not affiliated with Google, Microsoft or Xbox. No firmware binaries are included.
-
-**License:** Personal, non-commercial use only; see [LICENSE](LICENSE).
