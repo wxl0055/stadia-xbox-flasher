@@ -9,7 +9,7 @@ Windows 便携版 GUI 刷机工具，用于把已熔断的 Google Stadia 手柄�
 
 ## 下载
 
-[Releases](https://github.com/wxl0055/stadia-xbox-flasher/releases) 页面下载 `StadiaFlashTool.zip`，解压后运行 `StadiaFlashTool.exe`。
+[下载 StadiaFlashTool.zip](https://github.com/wxl0055/stadia-xbox-flasher/releases/download/v1.0.0/StadiaFlashTool.zip)，解压后运行 `StadiaFlashTool.exe`。
 
 **必须保留整个文件夹**，不能只拷 exe；`_internal` 里有 USB 和 flashloader 依赖。
 
